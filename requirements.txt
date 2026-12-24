@@ -4,3 +4,4 @@ ocp-vscode==4.3.0
 matplotlib==3.11.2
 numpy==2.5.5
 markdown==3.11.4
+fast-simplification==0.2.0

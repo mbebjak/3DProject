@@ -85,6 +85,13 @@ Plan, progress and open decisions: **PLAN.md** — read it first when resuming w
      Regenerate after visible design changes.
 - Coordinates: front at -Y, up +Z, +X = the model's own left; origin: TODO (also in `params.py`).
 
+## Phone viewer
+- The app in the public 3DProject repo shows the published model on the phone. After committing a change to the model and before
+  `git push`: `.venv/bin/python ../3DProject/viewer/publish.py` (pushes the exported model to 3DProject's public `models` branch;
+  skips it if the published one is current). `--local` only exports to `../3DProject/app/models/` to try it here.
+- Settings in `viewer.py`: title, start view, presets, `EXCLUDE` (parts that must not become public), triangle limits; all optional,
+  see the docstring of `../3DProject/viewer/export.py`.
+
 ## Manufacturing — FDM, PETG, Bambu Lab A1 mini
 Parts are 3D printed in PETG on a Bambu A1 mini (0.4 mm nozzle, open frame), other filaments where they
 make sense (e.g. TPU). Printer / process numbers live in `params.py` (`PRINT_*`) — use them, don't hard-code.
