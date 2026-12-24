@@ -16,6 +16,15 @@ const json = async (path, keep) => {
     return {data, offline: false};
   } catch (e) { const r = await kept(url); if (r) return {data: await r.json(), offline: true}; throw e }
 };
+// Picture of a project as an object URL, kept for offline use
+export const photo = async p => {
+  const at = DATA + p.slug + '/', url = at + p.photo; let r = await kept(url);
+  if (!r) {
+    r = await get(url); const s = await store();
+    if (s) { for (const k of await s.keys()) if (k.url.startsWith(at) && k.url.endsWith('.webp')) await s.delete(k); await s.put(url, r.clone()).catch(() => {}) }
+  }
+  return URL.createObjectURL(await r.blob());
+};
 export const projects = () => json('index.json', true);
 
 const download = async (url, bytes, progress) => {

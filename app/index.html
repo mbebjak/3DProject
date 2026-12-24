@@ -14,11 +14,12 @@
  <canvas id="gl" aria-label="3D model"></canvas>
  <header><a href="#" id="back">All models</a><h1 id="title"></h1><p id="version"></p><p id="state" hidden></p></header>
  <div id="load"><span id="msg" role="status">Loading the model</span><i><b id="bar"></b></i></div>
- <div id="info" hidden><strong id="iname"></strong><span id="isub"></span><button id="x" aria-label="Close">×</button>
+ <div id="info" hidden><strong id="iname"></strong><span id="isub"></span><p id="iabout"></p><p id="ilinks"></p><button id="x" aria-label="Close">×</button>
   <div><button id="hide">Hide</button><button id="solo">Show only this</button></div></div>
 </div>
-<div id="panel" hidden><div id="groups" hidden></div><div id="views" hidden></div>
+<div id="detail" hidden><div><strong id="dname"></strong><button id="dend">Whole model</button></div><label id="dexp">Exploded<input id="spread" type="range" min="0" max="100" value="0"></label><div id="dmove"></div></div>
+<div id="panel" hidden><div id="details" hidden></div><div id="groups" hidden></div><div id="views" hidden></div>
  <div id="cut" hidden><button data-ax="x">Lengthwise</button><button data-ax="y">Across</button><button data-ax="z">From above</button><button data-ax="">No cut</button><label>Cut position<input id="pos" type="range" min="0" max="100" value="50"></label></div></div>
-<nav hidden><button data-p="groups" aria-expanded="false">Parts</button><button data-p="views" aria-expanded="false">Views</button><button data-p="cut" aria-expanded="false">Cut</button><button id="col">Colours</button></nav>
+<nav hidden><button data-p="details" aria-expanded="false">Details</button><button data-p="groups" aria-expanded="false">Parts</button><button data-p="views" aria-expanded="false">Views</button><button data-p="cut" aria-expanded="false">Cut</button><button id="col">Colours</button></nav>
 <script type="module" src="app.js"></script>
 </body></html>

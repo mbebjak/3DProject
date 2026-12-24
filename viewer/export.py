@@ -11,10 +11,27 @@ Optional settings in <model repo>/viewer.py, all of them optional:
     EXCLUDE = ["bought_ground"]               # never exported: name or prefix*
     TRIANGLES = {"driver": 45000}             # simplify to about this many: name or prefix*
     KINDS = {"interior": "shown"}             # instead of the guess: printed, bought, screws, shown (not a real part)
-    def shapes(build): ...                    # {name: shape}; default: build.scene(...) as in the desktop viewer
+    LOOKS = {"shaft": ["#8a8d90", 0.9, 0.4, 1]}   # instead of colors.material_for(): hex, metalness, roughness, opacity
+    SHOPPING = "SHOPPING.md"                  # its tables (Item, Uses, Where) give bought parts and screws a description + shop links
+    BUY = {"bought_motor": "Motor 2440"}      # bought part -> start of its Item there, or any text; notes and prices are not exported
+    PHOTO = "docs/truck.png"                  # picture for the start page
+    DETAILS = [dict(name="Axle", parts=["axle_*", "bought_axle_*"], view=(1, -1, 0.5), gap=6,        # assemblies shown alone
+                    explode=[((1, 0, 0), ["axle_case", ["axle_shaft", "bought_axle_joint"], "axle_hub"])],
+                    motions=[dict(name="Steer", seconds=4, body=..., pose=...)])]
+    def shapes(build): ...                    # {name: shape or (V, T)}; default: build.scene(...) as in the desktop viewer
+    def morph(name, V): ...                   # bending parts: displacement of the points per unit of bend, or None
 
-GLB: mm, z up, positions as 16-bit integers (KHR_mesh_quantization), one node per part with extras: part, group, sub, kind,
-design [hex, alpha], real [hex, metalness, roughness, opacity], size [x, y, z].
+explode: sequences (direction, [step, step, ...]); a step = name / prefix* or a list of them. The first step stays, each next one
+moves until it is clear of the one before by gap mm, measured on the real parts, so it follows the design. Sequences run one
+after the other; a part may be in several.
+motions: body(part name) -> name of the rigid body it belongs to, pose(body, u) -> (4 x 4 matrix, bend) for u = 0..1 of the cycle and
+for u = None: the position in the model. Optional: frames=24 per cycle, terrain=dict(terms=[[height, kx, ky, phase], ...],
+box=[x0, y0, x1, y1], path=u -> (x, y, yaw)): bumpy ground, sum of height * sin(kx x + ky y + phase), under the model driving along path.
+A DETAILS entry may have without=[...] (parts left out again) and autoplay=True (starts its first motion).
+Files that viewer.py names in quotes ("docs/truck.png") count as sources of the model (fingerprint.py).
+
+GLB: mm, z up, positions as 16-bit integers (KHR_mesh_quantization), one node per part with extras: id, part, group, sub, kind,
+about, links [[text, url], ...], design [hex, alpha], real [hex, metalness, roughness, opacity], size [x, y, z]; the DETAILS are in the scene's extras.
 """
 import argparse
 import datetime
@@ -30,6 +47,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fingerprint as fp
 
+VIEW = (0.55, -0.9, 0.33)
+FRAMES = 24                 # default per motion cycle, the app interpolates
 SHARP = 40                  # deg: edges of meshes sharper than this stay sharp
 
 
@@ -57,6 +76,8 @@ def stored_mesh(shape):
     """(V, T) of a shape with faces that are only a mesh (no surface); None for a CAD shape."""
     from OCP.BRep import BRep_Tool
     from OCP.TopLoc import TopLoc_Location
+    if isinstance(shape, tuple):
+        return np.array(shape[0], float), np.array(shape[1], int)
     faces = shape.faces()
     if not faces or BRep_Tool.Surface_s(faces[0].wrapped) is not None:
         return None
@@ -108,7 +129,7 @@ def normals(V, T):
 
 
 def triangles(name, shape, group, limits):
-    limit = next((n for p, n in limits.items() if matches(name, [p])), None)
+    limit = pick(limits, name)
     mesh = stored_mesh(shape)
     if mesh is None:
         v, t = shape.tessellate(0.08, 0.6 if group == "hardware" else 0.3)
@@ -120,6 +141,11 @@ def triangles(name, shape, group, limits):
 
 
 # ------------------------------------------------------------------ looks
+def pick(table, name):
+    """Value of the first name / prefix* that fits."""
+    return next((v for p, v in table.items() if matches(name, [p])), None)
+
+
 def real_look(colors, name):
     """[hex, metalness, roughness, opacity] of the planned material (colors.material_for), else the design colour."""
     m = colors.material_for(name)
@@ -150,13 +176,119 @@ def collect(build, colors, cfg):
             if not len(T):
                 print("no triangles, left out:", name)
                 continue
-            kind = cfg.get("KINDS", {}).get(name) or ("screws" if name.startswith("hw_") else "printed" if colors.filament_for(name) else "bought")
-            out.append(dict(name=name, group=group, sub=" / ".join(sub), kind=kind, V=V, T=T))
+            kind = pick(cfg.get("KINDS", {}), name) or ("screws" if name.startswith("hw_") else "printed" if colors.filament_for(name) else "bought")
+            out.append(dict(name=name, group=group, sub=" / ".join(sub), kind=kind, V=V, T=T, real=pick(cfg.get("LOOKS", {}), name) or real_look(colors, name),
+                            morph=cfg["morph"](name, V) if "morph" in cfg else None))
     return out
 
 
+# ------------------------------------------------------------------ assemblies: exploded, moving
+def detail(parts, d, cfg):
+    """What the app needs of a DETAILS entry: parts [[id, dx, dy, dz], ...] = offsets when fully exploded, motions."""
+    ids = [i for i, p in enumerate(parts) if matches(p["name"], d["parts"]) and not matches(p["name"], d.get("without", []))]
+    off = {i: np.zeros(3) for i in ids}
+
+    def find(pats):
+        for p in pats:
+            if not any(matches(parts[i]["name"], [p]) for i in ids):
+                print(f"DETAILS {d['name']}: nothing matches {p}")
+        return [i for i in ids if matches(parts[i]["name"], pats)]
+    find(d["parts"])
+    for axis, steps in d.get("explode", []):
+        a, end = np.array(axis, float) / np.linalg.norm(axis), None
+        for own in filter(None, (find([s] if isinstance(s, str) else s) for s in steps)):
+            along = np.concatenate([(parts[i]["V"] + off[i]) @ a for i in own])
+            move = 0 if end is None else max(0.0, end + d.get("gap", 6) - along.min())
+            for i in own:
+                off[i] = off[i] + a * move
+            end = along.max() + move
+    return dict(name=d["name"], view=list(d.get("view", cfg.get("VIEW", VIEW))), parts=[[i, *(round(float(x), 1) for x in off[i])] for i in ids], autoplay=d.get("autoplay", False),
+                motions=[motion(parts, ids, m) for m in d.get("motions", [])])
+
+
+def motion(parts, ids, m):
+    """bodies: per moving body frames + 1 times (quaternion x y z w, translation, bend) from the position in the model."""
+    from scipy.spatial.transform import Rotation
+    of, bodies = {i: m["body"](parts[i]["name"]) for i in ids}, {}
+    n = m.get("frames", FRAMES)
+    for b in sorted(set(of.values())):
+        M0, w0 = m["pose"](b, None)
+        rows, last, back = [], None, np.linalg.inv(M0)
+        for k in range(n + 1):
+            M, w = m["pose"](b, k / n)
+            D = M @ back
+            q = Rotation.from_matrix(D[:3, :3]).as_quat()
+            q = -q if last is not None and q @ last < 0 else q
+            last = q
+            rows.append([*q, *D[:3, 3], w - w0])
+        rows = np.array(rows)
+        if np.abs(rows - (0, 0, 0, 1, 0, 0, 0, 0)).max() > 1e-6:          # else it doesn't move
+            bodies[b] = rows
+    names, ground = list(bodies), m.get("terrain")
+    if ground:
+        ground = ground | dict(path=[round(float(x), 5) for k in range(n + 1) for x in ground["path"](k / n)])
+    return dict(terrain=ground, name=m["name"], seconds=m["seconds"], bodies=[[*(round(float(x), 5) for x in r.reshape(-1))] for r in bodies.values()],
+                parts=[[i, names.index(b)] for i, b in of.items() if b in bodies])
+
+
+def photo(repo, path, out):
+    """Picture for the start page, 3:2 on a light background; returns its file name."""
+    import hashlib
+    import io
+    from PIL import Image, ImageOps
+    im, size = Image.open(repo / path).convert("RGBA"), (960, 640)
+    if im.getextrema()[3][0] == 255:                        # has its own background: cropped
+        im = ImageOps.fit(im, size, Image.LANCZOS)
+    else:
+        im = ImageOps.pad(im, size, Image.LANCZOS, color=(0, 0, 0, 0))
+        t = np.linspace(0, 1, size[1])[:, None, None]
+        back = np.broadcast_to((1 - t) * np.array((246, 248, 250, 255)) + t * np.array((206, 212, 219, 255)), (size[1], size[0], 4))
+        im = Image.alpha_composite(Image.fromarray(back.round().astype("uint8")), im)
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "WEBP", quality=82)
+    name = hashlib.sha256(buf.getvalue()).hexdigest()[:12] + ".webp"
+    (out / name).write_bytes(buf.getvalue())
+    return name
+
+
+# ------------------------------------------------------------------ what a part is: filament, shop item
+def shopping(path):
+    """[dict(item, uses, where)] of all tables with an Item column in a Markdown file."""
+    rows, head = [], None
+    for line in path.read_text().splitlines():
+        if not line.startswith("|"):
+            head = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if head is None:
+            head = [c.lower() for c in cells]
+        elif "item" in head and not set(line) <= set("|-: ") and "](" not in line.split("|")[1]:
+            r = dict(zip(head, cells))
+            rows.append({k: r.get(k, "") for k in ("item", "uses", "where")})
+    return rows
+
+
+def about(part, colors, rows, cfg):
+    """(description, [[text, url], ...]) of a part."""
+    import re
+    name, plain = part["name"], lambda s: re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+    if part["kind"] == "printed":
+        return colors.FILAMENTS[colors.filament_for(name)]["name"] if colors.filament_for(name) else "", []
+    if part["kind"] == "screws":
+        found = [r for r in rows if plain(name[3:]) in [plain(u) for u in re.split(r" \d+(?:, |$)", r["uses"]) if u]]        # "servo tabs 4, straps 6"
+        text = ", ".join(r["item"] for r in found)
+    else:
+        text = pick(cfg.get("BUY", {}), name) or ""
+        found = [r for r in rows if text and r["item"].startswith(text)][:1]
+        text = found[0]["item"] if found else text
+        if part["kind"] == "bought" and not text:
+            print("no description (BUY):", name)
+    links = [[("Search the shop" if t == "search" else t), u] for r in found for t, u in re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r["where"])]
+    return text, links
+
+
 # ------------------------------------------------------------------ GLB
-def glb(parts, colors):
+def glb(parts, colors, details=()):
     lo = np.min([p["V"].min(0) for p in parts], axis=0)
     hi = np.max([p["V"].max(0) for p in parts], axis=0)
     step = float((hi - lo).max() / 65535)
@@ -170,7 +302,7 @@ def glb(parts, colors):
         blob.extend(a.tobytes())
         views.append(v)
         return len(views) - 1
-    for p in parts:
+    for i, p in enumerate(parts):
         V, T = p["V"], p["T"]
         P, N = np.zeros((len(V), 4), "<u2"), np.zeros((len(V), 4), "i1")
         P[:, :3], N[:, :3] = np.round((V - lo) / step), np.round(normals(V, T)[0] * 127)
@@ -180,14 +312,19 @@ def glb(parts, colors):
         acc += [dict(bufferView=put(P, 34962), componentType=5123, count=len(V), type="VEC3", min=P[:, :3].min(0).tolist(), max=P[:, :3].max(0).tolist()),
                 dict(bufferView=put(N, 34962), componentType=5120, normalized=True, count=len(V), type="VEC3"),
                 dict(bufferView=put(I, 34963), componentType=5125 if big else 5123, count=len(I), type="SCALAR")]
-        meshes.append(dict(primitives=[dict(attributes=dict(POSITION=a, NORMAL=a + 1), indices=a + 2)]))
+        prim = dict(attributes=dict(POSITION=a, NORMAL=a + 1), indices=a + 2)
+        if p["morph"] is not None:                          # moved by the bend: in the units of the quantized points
+            D = (p["morph"] / step).astype("<f4")
+            acc.append(dict(bufferView=put(D, 34962), componentType=5126, count=len(D), type="VEC3", min=D.min(0).tolist(), max=D.max(0).tolist()))
+            prim["targets"] = [dict(POSITION=a + 3)]
+        meshes.append(dict(primitives=[prim]))
         n = p["name"]
         nodes.append(dict(mesh=len(meshes) - 1, name=n, scale=[step] * 3, translation=lo.tolist(), extras=dict(
-            part=n, group=p["group"], sub=p["sub"], kind=p["kind"], design=[colors.color_for(n), colors.alpha_for(n)],
-            real=real_look(colors, n), size=[round(float(x), 1) for x in np.ptp(V, axis=0)])))
+            id=i, part=n, about=p["about"], links=p["links"], group=p["group"], sub=p["sub"], kind=p["kind"], design=[colors.color_for(n), colors.alpha_for(n)],
+            real=p["real"], size=[round(float(x), 1) for x in np.ptp(V, axis=0)])))
     ext = ["KHR_mesh_quantization"]
     blob.extend(b"\0" * (-len(blob) % 4))
-    js = json.dumps(dict(asset=dict(version="2.0"), extensionsUsed=ext, extensionsRequired=ext, scene=0, scenes=[dict(nodes=list(range(len(nodes))))],
+    js = json.dumps(dict(asset=dict(version="2.0"), extensionsUsed=ext, extensionsRequired=ext, scene=0, scenes=[dict(nodes=list(range(len(nodes))), extras=dict(details=details))],
                          nodes=nodes, meshes=meshes, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))]), separators=(",", ":")).encode()
     js += b" " * (-len(js) % 4)
     return (struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack("<II", len(js), 0x4E4F534A) + js
@@ -211,15 +348,19 @@ def export(repo, out):
     parts = collect(build, colors, cfg)
     if not parts:
         raise SystemExit("nothing to export: build.PARTS is empty")
-    data = glb(parts, colors)
+    rows = shopping(repo / cfg["SHOPPING"]) if cfg.get("SHOPPING") else []
+    for p in parts:
+        p["about"], p["links"] = about(p, colors, rows, cfg)
+    data = glb(parts, colors, [detail(parts, d, cfg) for d in cfg.get("DETAILS", [])])
     if bad := [n for n in part_names(data) if matches(n, cfg.get("EXCLUDE", []))]:
         raise SystemExit(f"excluded parts in the GLB: {bad}")
     key = fp.fingerprint(repo)
     slug = fp.slug(repo)
+    out.mkdir(parents=True, exist_ok=True)
     info = dict(schema=1, slug=slug, title=cfg.get("TITLE", repo.name), commit=fp.git(repo, "rev-parse", "HEAD").strip()[:7],
                 built=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), status="ok", fingerprint=key,
-                glb=f"{key}.glb", glb_bytes=len(data), view=list(cfg.get("VIEW", (0.55, -0.9, 0.33))), presets=cfg.get("PRESETS", []))
-    out.mkdir(parents=True, exist_ok=True)
+                glb=f"{key}.glb", glb_bytes=len(data), view=list(cfg.get("VIEW", VIEW)), presets=cfg.get("PRESETS", []),
+                photo=photo(repo, cfg["PHOTO"], out) if cfg.get("PHOTO") else None)
     (out / info["glb"]).write_bytes(data)
     (out / "model.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
     by = sorted(parts, key=lambda p: -len(p["T"]))

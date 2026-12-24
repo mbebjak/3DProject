@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-EXPORT_VERSION = 1          # raise it when the exporter's output changes: every project is then exported again
+EXPORT_VERSION = 2          # raise it when the exporter's output changes: every project is then exported again
 
 
 def git(repo, *args, **kw):
@@ -23,21 +23,31 @@ def is_input(path):
     return path.endswith(".py") or path == "requirements.txt" or path.startswith(("reference/", "assets/"))
 
 
+def settings_text(repo):
+    """The committed viewer.py: files whose path it names in quotes (its picture, a tool it uses) are inputs too."""
+    try:
+        return git(repo, "show", "HEAD:viewer.py")
+    except subprocess.CalledProcessError:
+        return ""
+
+
 def fingerprint(repo):
     """Hash of the inputs as committed in HEAD."""
+    named = settings_text(repo)
     h = hashlib.sha256(f"export {EXPORT_VERSION}\n".encode())
     for line in git(repo, "ls-tree", "-r", "-z", "HEAD").split("\0"):
         if line:
             meta, path = line.split("\t", 1)
-            if is_input(path):
+            if is_input(path) or f'"{path}"' in named:
                 h.update(f"{meta.split()[2]} {path}\n".encode())
     return h.hexdigest()[:12]
 
 
 def uncommitted(repo):
     """Build inputs that differ from HEAD (changed, staged, new)."""
+    named = settings_text(repo)
     out = git(repo, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")
-    return sorted(e[3:] for e in out.split("\0") if e and is_input(e[3:]))
+    return sorted(e[3:] for e in out.split("\0") if e and (is_input(e[3:]) or f'"{e[3:]}"' in named))
 
 
 def slug(repo):

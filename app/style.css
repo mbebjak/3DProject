@@ -40,3 +40,11 @@ header p{margin:2px 0 0;font-size:13px;color:var(--soft)}header p.bad{color:var(
 #cut button[aria-pressed=true]{color:var(--on);font-weight:600}
 nav{background:var(--panel);display:flex;justify-content:center;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
 nav button{flex:1;max-width:150px;border-radius:8px;font-size:15px}nav button[aria-expanded=true]{background:var(--on);color:var(--onink)}
+#projects img{display:block;width:calc(100% + 32px);max-width:none;margin:-14px -16px 12px;aspect-ratio:3/2;object-fit:cover;border-radius:10px 10px 0 0}
+
+#detail{background:var(--panel);padding:4px 16px;border-bottom:1px solid var(--line)}
+#detail>*{max-width:720px;margin:auto;display:flex;align-items:center;gap:16px}#detail>div:first-child{justify-content:space-between}#detail strong{font-weight:600}
+#detail button{color:var(--on);padding:0;flex:none}#detail label{font-size:14px;color:var(--soft)}#detail input{flex:1;height:44px;accent-color:var(--on);margin:0}
+#detail #dmove{gap:8px;padding-bottom:6px}#dmove button{flex:1;border:1px solid var(--line);border-radius:8px}#dmove button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#details button[aria-pressed=true]{color:var(--on);font-weight:600}
+#info p{margin:2px 40px 0 0;font-size:15px;overflow-wrap:anywhere}#info p:empty{display:none}#info a{display:block;padding:8px 0;color:var(--on);font-weight:500}

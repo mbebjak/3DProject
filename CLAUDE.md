@@ -89,8 +89,13 @@ Plan, progress and open decisions: **PLAN.md** — read it first when resuming w
 - The app in the public 3DProject repo shows the published model on the phone. After committing a change to the model and before
   `git push`: `.venv/bin/python ../3DProject/viewer/publish.py` (pushes the exported model to 3DProject's public `models` branch;
   skips it if the published one is current). `--local` only exports to `../3DProject/app/models/` to try it here.
-- Settings in `viewer.py`: title, start view, presets, `EXCLUDE` (parts that must not become public), triangle limits; all optional,
-  see the docstring of `../3DProject/viewer/export.py`.
+- Nothing else updates the app (no GitHub Action): do this with every push that changes the model. `--check` only says whether the
+  published model is current. It takes 1-3 min, then up to about 5 min until https://mbebjak.github.io/3DProject/ shows it (GitHub's
+  cache); the app shows the model's commit under its title. The first publish adds a new project to the app's list.
+- Settings in `viewer.py`: title, photo, start view, presets, `EXCLUDE` (parts that must not become public), triangle limits, `DETAILS`
+  (assemblies shown alone, exploded or moving), `BUY` (bought part -> its item in `SHOPPING.md`: description + shop link); all optional,
+  see the docstring of `../3DProject/viewer/export.py`. After renaming or adding parts, update `DETAILS` and `BUY`: the export prints what
+  matches nothing.
 
 ## Manufacturing — FDM, PETG, Bambu Lab A1 mini
 Parts are 3D printed in PETG on a Bambu A1 mini (0.4 mm nozzle, open frame), other filaments where they

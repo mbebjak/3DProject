@@ -1,4 +1,4 @@
-import {model, projects} from './data.js';
+import {model, photo, projects} from './data.js';
 const $ = i => document.getElementById(i), slug = decodeURIComponent(location.hash.slice(1));
 const day = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
 addEventListener('hashchange', () => location.reload());            // another project: a clean start frees the old model's memory
@@ -13,6 +13,7 @@ const showList = async () => {
       const a = document.createElement('a'), t = document.createElement('strong'), s = document.createElement('span');
       a.href = '#' + encodeURIComponent(p.slug); t.textContent = p.title; s.textContent = `${day(p.built)}, ${p.commit}, ${(p.glb_bytes / 1e6).toFixed(1)} MB`; a.append(t, s);
       if (p.status === 'failed') { const f = document.createElement('span'); f.className = 'bad'; f.textContent = 'Latest build failed'; a.append(f) }
+      if (p.photo) { const i = document.createElement('img'); i.alt = ''; a.prepend(i); photo(p).then(u => { i.src = u }).catch(() => i.remove()) }
       $('projects').append(a);
     }
   } catch (e) { $('lmsg').textContent = 'The project list could not be loaded: ' + e.message }

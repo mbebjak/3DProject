@@ -6,8 +6,8 @@ Options: [model repo] (default: this folder), --force (export although the publi
 --check (only say whether it is current: exit code 0 = yes, 1 = no; needs no packages), --failed (mark the latest build
 as failed, keep the last model), --remote URL (default: this 3DProject's origin).
 
-The `models` branch always has one commit: <slug>/model.json, <slug>/<fingerprint>.glb (+ the previous one, for phones that
-still have the old model.json) and index.json for the start screen.
+The `models` branch always has one commit: <slug>/model.json, <slug>/<fingerprint>.glb and photo (+ the previous ones, for
+phones that still have the old model.json) and index.json for the start screen.
 """
 import argparse
 import json
@@ -23,7 +23,7 @@ import fingerprint as fp
 
 HOME = Path(__file__).resolve().parents[1]
 BRANCH = "models"
-INDEX_KEYS = ("slug", "title", "commit", "built", "status", "glb_bytes")
+INDEX_KEYS = ("slug", "title", "commit", "built", "status", "glb_bytes", "photo")
 NOTICE = """# 3D models
 
 Written by `viewer/publish.py`; this branch is replaced with every build.
@@ -56,21 +56,23 @@ def place(folder, slug, new):
     dest = folder / slug
     dest.mkdir(parents=True, exist_ok=True)
     old, info = read(dest / "model.json"), read(new / "model.json")
-    keep = {info["glb"], old["glb"] if old else None}
-    if old and old["glb"] == info["glb"]:
-        keep.add(old.get("previous"))
-    for f in dest.glob("*.glb"):
-        if f.name not in keep:
+    files = [info[k] for k in ("glb", "photo") if info.get(k)]
+    before = [old[k] for k in ("glb", "photo") if old.get(k)] if old else []
+    if old and old["glb"] == info["glb"] and isinstance(old.get("previous"), list):      # the same model again: what was before it stays
+        before += old["previous"]
+    info["previous"] = sorted({f for f in before if f not in files and (dest / f).exists()})
+    for f in [*dest.glob("*.glb"), *dest.glob("*.webp")]:
+        if f.name not in (*files, *info["previous"]):
             f.unlink()
-    shutil.copy(new / info["glb"], dest)
-    info["previous"] = next((k for k in keep if k and k != info["glb"]), None)
+    for f in files:
+        shutil.copy(new / f, dest)
     write(dest / "model.json", info)
     index(folder)
 
 
 def index(folder):
     infos = [read(f) for f in sorted(folder.glob("*/model.json"))]
-    write(folder / "index.json", dict(schema=1, projects=[{k: i[k] for k in INDEX_KEYS} for i in infos]))
+    write(folder / "index.json", dict(schema=1, projects=[{k: i.get(k) for k in INDEX_KEYS} for i in infos]))
     (folder / "README.md").write_text(NOTICE)
 
 
