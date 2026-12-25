@@ -133,7 +133,7 @@ def triangles(name, shape, group, limits):
     limit = pick(limits, name)
     mesh = stored_mesh(shape)
     if mesh is None:
-        v, t = shape.tessellate(0.08, 0.6 if group == "hardware" else 0.3)
+        v, t = shape.tessellate(0.08, 0.6 if name.startswith("hw_") else 0.3)
         mesh = np.array([(p.X, p.Y, p.Z) for p in v]), np.array(t, int)
         if not limit:
             return mesh[0], outward(*mesh)
