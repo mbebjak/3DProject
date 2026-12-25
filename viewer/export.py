@@ -14,6 +14,7 @@ Optional settings in <model repo>/viewer.py, all of them optional:
     LOOKS = {"shaft": ["#8a8d90", 0.9, 0.4, 1]}   # instead of colors.material_for(): hex, metalness, roughness, opacity
     SHOPPING = "SHOPPING.md"                  # its tables (Item, Uses, Where) give bought parts and screws a description + shop links
     BUY = {"bought_motor": "Motor 2440"}      # bought part -> start of its Item there, or any text; notes and prices are not exported
+                                              # (item, text): the item's shop links, but its own text (one of several pieces cut from a stock)
     PHOTO = "docs/truck.png"                  # picture for the start page
     DETAILS = [dict(name="Axle", parts=["axle_*", "bought_axle_*"], view=(1, -1, 0.5), gap=6,        # assemblies shown alone
                     explode=[((1, 0, 0), ["axle_case", ["axle_shaft", "bought_axle_joint"], "axle_hub"])],
@@ -278,9 +279,11 @@ def about(part, colors, rows, cfg):
         found = [r for r in rows if plain(name[3:]) in [plain(u) for u in re.split(r" \d+(?:, |$)", r["uses"]) if u]]        # "servo tabs 4, straps 6"
         text = ", ".join(r["item"] for r in found)
     else:
-        text = pick(cfg.get("BUY", {}), name) or ""
+        text, own = pick(cfg.get("BUY", {}), name) or "", None
+        if isinstance(text, tuple):
+            text, own = text
         found = [r for r in rows if text and r["item"].startswith(text)][:1]
-        text = found[0]["item"] if found else text
+        text = own or (found[0]["item"] if found else text)
         if part["kind"] == "bought" and not text:
             print("no description (BUY):", name)
     links = [[("Search the shop" if t == "search" else t), u] for r in found for t, u in re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r["where"])]
