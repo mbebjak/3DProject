@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <!-- App icon: the HT logo with its rays running off the edges. icon-192.png / icon-512.png are rendered from this. -->
+ <rect width="512" height="512" fill="#1d252c"/>
+ <path fill="#de4343" d="M0 200h72v22H0zM0 245h104v22H0zM0 290h72v22H0zM440 200h72v22h-72zM408 245h104v22H408zM440 290h72v22h-72z"/>
+ <path fill="#e8eef2" d="M136 181h30v60h30v-60h30v150h-30v-60h-30v60h-30zM271 181h105v30h-39v120h-30V211h-36z"/>
+</svg>

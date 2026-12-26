@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>3D models</title>
+<title>HT models</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#dfe5ea">
 <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1d252c">
@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head><body>
-<main id="list" hidden><h1>3D models</h1><p id="lmsg">Loading the projects</p><div id="projects"></div><footer>Models: all rights reserved</footer></main>
+<svg hidden><symbol id="ht" viewBox="10 25 280 50"><path class="rays" d="M10 33h40v7H10zM10 46.5h55v7H10zM10 60h40v7H10zM250 33h40v7h-40zM235 46.5h55v7h-55zM250 60h40v7h-40z"/><path d="M106 25h10v20h10V25h10v50h-10V55h-10v20h-10zM151 25h35v10h-13v40h-10V35h-12z"/></symbol></svg>
+<main id="list" hidden><svg class="ht" role="img" aria-label="HT"><use href="#ht"/></svg><h1>3D models</h1><p id="lmsg">Loading the projects</p><div id="projects"></div><footer>Models: all rights reserved</footer></main>
 <div id="stage" hidden>
  <canvas id="gl" aria-label="3D model"></canvas>
- <header><a href="#" id="back">All models</a><h1 id="title"></h1><p id="version"></p><p id="state" hidden></p></header>
+ <header><svg class="ht" role="img" aria-label="HT"><use href="#ht"/></svg><a href="#" id="back">All models</a><h1 id="title"></h1><p id="version"></p><p id="state" hidden></p></header>
  <div id="load"><span id="msg" role="status">Loading the model</span><i><b id="bar"></b></i></div>
  <div id="info" hidden><strong id="iname"></strong><span id="isub"></span><p id="iabout"></p><p id="ilinks"></p><button id="x" aria-label="Close">×</button>
   <div><button id="hide">Hide</button><button id="solo">Show only this</button></div></div>

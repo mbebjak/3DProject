@@ -1,2 +1,2 @@
-{"name": "3D models", "short_name": "3D models", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d252c", "theme_color": "#1d252c",
+{"name": "HT models", "short_name": "HT models", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d252c", "theme_color": "#1d252c",
  "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
