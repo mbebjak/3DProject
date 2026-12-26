@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
- <!-- App icon: the HT logo with its rays running off the edges. icon-192.png / icon-512.png are rendered from this. -->
+ <!-- App icon: the 1:1 HT logo (docs/logo), sized to fit Android's round mask. icon-192.png / icon-512.png are rendered from this. -->
  <rect width="512" height="512" fill="#1d252c"/>
- <path fill="#de4343" d="M0 200h72v22H0zM0 245h104v22H0zM0 290h72v22H0zM440 200h72v22h-72zM408 245h104v22H408zM440 290h72v22h-72z"/>
- <path fill="#e8eef2" d="M136 181h30v60h30v-60h30v150h-30v-60h-30v60h-30zM271 181h105v30h-39v120h-30V211h-36z"/>
+ <g transform="translate(41 41) scale(4.3)">
+  <g fill="#ffc24a"><rect x="5" y="37" width="10" height="5"/><rect x="5" y="47.5" width="15" height="5"/><rect x="5" y="58" width="10" height="5"/><rect x="85" y="37" width="10" height="5"/><rect x="80" y="47.5" width="15" height="5"/><rect x="85" y="58" width="10" height="5"/></g>
+  <path fill="#e8eef2" d="M26 28h8v17.5h4V28h8v44h-8V54.5h-4V72h-8zM54 28h24v9h-8v35h-8V37h-8z"/>
+ </g>
 </svg>

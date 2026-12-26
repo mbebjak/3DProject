@@ -4,7 +4,7 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(vendor/barlow/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(vendor/barlow/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(vendor/barlow/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC}
-:root{color-scheme:light dark;--bg:light-dark(#dfe5ea,#1d252c);--bg2:light-dark(#b9c5cf,#0f1418);--ink:light-dark(#14202a,#e8eef2);--soft:light-dark(#44545f,#a9b8c2);--panel:light-dark(#f7f9fa,#27323a);--line:light-dark(#c3cdd4,#3d4b55);--on:light-dark(#34556f,#8fb4d1);--onink:light-dark(#fff,#0f1418);--red:#de4343;--warn:light-dark(#a32020,#ff9a8f)}
+:root{color-scheme:light dark;--bg:light-dark(#dfe5ea,#1d252c);--bg2:light-dark(#b9c5cf,#0f1418);--ink:light-dark(#14202a,#e8eef2);--soft:light-dark(#44545f,#a9b8c2);--panel:light-dark(#f7f9fa,#27323a);--line:light-dark(#c3cdd4,#3d4b55);--on:light-dark(#34556f,#8fb4d1);--onink:light-dark(#fff,#0f1418);--red:#de4343;--ray:light-dark(#d99000,#ffc24a);--warn:light-dark(#a32020,#ff9a8f)}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{margin:0;position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
@@ -13,7 +13,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 [hidden]{display:none!important}
 h1{font-size:22px;line-height:1.1;font-weight:600;margin:0}
 .bad{color:var(--warn);font-weight:500}
-.ht{display:block;width:168px;height:30px;fill:currentColor}#list>.ht{width:100%}.rays{fill:var(--red)}
+.ht{display:block;width:168px;height:30px;fill:currentColor}#list>.ht{width:100%}.rays{fill:var(--ray)}
 
 #list{flex:1;min-height:0;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 20px}
 #list>*{max-width:1240px;margin-inline:auto}#list h1{font-size:28px;margin-top:18px}#list footer,#lmsg{font-size:14px;color:var(--soft)}
