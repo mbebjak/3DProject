@@ -26,7 +26,7 @@ h1{font-size:22px;line-height:1.1;font-weight:600;margin:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 header{position:absolute;left:16px;right:16px;top:calc(4px + env(safe-area-inset-top));pointer-events:none}
 header a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;color:var(--on);font-weight:500;text-decoration:none}
-header .ht{position:absolute;right:0;top:14px;width:90px;height:16px}
+header .home{position:absolute;right:0;top:0;color:inherit}header .ht{width:90px;height:16px}
 header p{margin:2px 0 0;font-size:13px;color:var(--soft)}header p.bad{color:var(--warn)}
 #load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;pointer-events:none}
 #load i{display:block;width:200px;height:4px;background:var(--line);margin:auto}#load b{display:block;height:100%;width:0;background:var(--red)}
