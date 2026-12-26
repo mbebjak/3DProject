@@ -1,4 +1,4 @@
-// The viewer: touch rotate / zoom / pan, tap a part, hide, groups, presets, cut, materials or design colours, details (assemblies
+// The viewer: touch rotate / zoom / pan, tap a part, double tap hides it (with undo), groups, presets, cut, materials or design colours, details (assemblies
 // alone, exploded or moving). Draws only on a change.
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/three/controls/OrbitControls.js';
@@ -161,26 +161,34 @@ export const view = async (info, glb) => {
   const changed = () => {
     if (picked && !picked.visible) pick(null);
     for (const b of $('groups').querySelectorAll('[data-g]')) b.setAttribute('aria-pressed', parts.some(p => p.userData.group === b.dataset.g && p.visible));
-    r.shadowMap.needsUpdate = true; draw();
+    $('undo').hidden = !gone.length; r.shadowMap.needsUpdate = true; draw();
   };
-  const show = test => { for (const p of parts) p.visible = test(p); changed() };
-  const ray = new THREE.Raycaster(); let down = null, moved = false; const touching = new Set();
-  r.domElement.addEventListener('pointerdown', e => { touching.add(e.pointerId); if (touching.size === 1) { down = [e.clientX, e.clientY, Date.now()]; moved = false } else moved = true });
+  let gone = [];                                                                        // steps hidden by hand, newest last: each a list of parts
+  const show = (test, keep = []) => { for (const p of parts) p.visible = test(p); gone = keep; changed() };
+  const hide = list => { for (const p of list) p.visible = false; if (list.length) gone.push(list); changed() };
+  const back = steps => { for (const p of steps.flat()) p.visible = true; changed(); if (steps.some(s => s.length > 1)) { heading(); fit() } };
+  const ray = new THREE.Raycaster(); let down = null, moved = false, last = null; const touching = new Set();
+  r.domElement.addEventListener('pointerdown', e => { touching.add(e.pointerId); if (touching.size === 1) { down = [e.clientX, e.clientY, e.timeStamp]; moved = false } else moved = true });
   r.domElement.addEventListener('pointercancel', e => { touching.delete(e.pointerId); moved = true });
   r.domElement.addEventListener('pointerup', e => {
     touching.delete(e.pointerId);
-    if (!down || moved || touching.size || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8 || Date.now() - down[2] > 500) return;
+    if (!down || moved || touching.size || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8 || e.timeStamp - down[2] > 500) return;
+    const two = last && e.timeStamp - last.t < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30 ? last.p : null; last = null;
+    if (two?.visible) return hide([two]);                                               // double tap: the part of the first tap, a moving one may be gone from here
     const b = r.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
     const h = ray.intersectObjects(parts.filter(p => p.visible), false).find(h => h.object.material.opacity > .5 && (!cutAx || plane.distanceToPoint(h.point) >= 0));
     pick(h ? h.object : null);
+    if (h) { last = {p: h.object, t: e.timeStamp, x: e.clientX, y: e.clientY}; $('foot').inert = true; setTimeout(() => { $('foot').inert = false }, 400) }  // the card may open under the finger: the second tap goes through it
   });
   $('x').onclick = () => pick(null);
-  $('hide').onclick = () => { picked.visible = false; changed() };
-  $('solo').onclick = () => { const p = picked; pick(null); show(q => q === p); fit() };
+  $('hide').onclick = () => hide([picked]);
+  $('undo1').onclick = () => back([gone.pop()]);
+  $('undoall').onclick = () => back(gone.splice(0));
+  $('solo').onclick = () => { const p = picked; pick(null); hide(parts.filter(q => q.visible && q !== p)); fit() };
 
   // panels
   for (const n of [...new Set(parts.map(p => p.userData.group))].sort())
-    button($('groups'), n === 'hardware' ? 'Screws' : nice(n), () => { endDetail(); const on = parts.some(p => p.userData.group === n && p.visible); show(p => p.userData.group === n ? !on : p.visible) }).dataset.g = n;
+    button($('groups'), n === 'hardware' ? 'Screws' : nice(n), () => { endDetail(); const on = parts.some(p => p.userData.group === n && p.visible); show(p => p.userData.group === n ? !on : p.visible, gone.map(s => s.filter(p => p.userData.group !== n)).filter(s => s.length)) }).dataset.g = n;
   button($('groups'), 'Show everything', () => { endDetail(); show(() => true) });
   for (const s of info.presets || []) button($('groups'), s.name, () => { endDetail(); show(({userData: u}) => !(s.hide_groups || []).includes(u.group) && !matches(u.part, s.hide_parts)) });
   for (const d of details) button($('details'), d.name, () => openDetail(d));

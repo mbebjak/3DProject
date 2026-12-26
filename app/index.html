@@ -15,8 +15,9 @@
  <canvas id="gl" aria-label="3D model"></canvas>
  <header><a href="#" class="home" aria-label="HT, all models"><svg class="ht" aria-hidden="true"><use href="#ht"/></svg></a><a href="#" id="back">All models</a><h1 id="title"></h1><p id="version"></p><p id="state" hidden></p></header>
  <div id="load"><span id="msg" role="status">Loading the model</span><i><b id="bar"></b></i></div>
+ <div id="foot"><div id="undo" hidden><button id="undo1">Undo hide</button><button id="undoall">Show all hidden</button></div>
  <div id="info" hidden><strong id="iname"></strong><span id="isub"></span><p id="iabout"></p><p id="ilinks"></p><button id="x" aria-label="Close">×</button>
-  <div><button id="hide">Hide</button><button id="solo">Show only this</button></div></div>
+  <div><button id="hide">Hide</button><button id="solo">Show only this</button><small>Double tap hides too</small></div></div></div>
 </div>
 <section id="build" hidden><h1>Build photos</h1><div id="shots"></div></section>
 <div id="detail" hidden><div><strong id="dname"></strong><button id="dend">Whole model</button></div><label id="dexp">Exploded<input id="spread" type="range" min="0" max="100" value="0"></label><div id="dmove"></div><div id="dopt"></div></div>
