@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "slug": "tatra813",
+ "title": "Tatra 813 8x8",
+ "commit": "0f25f38",
+ "built": "2026-12-26T08:39:01Z",
+ "status": "ok",
+ "fingerprint": "102f242e0e75",
+ "glb": "102f242e0e75.glb",
+ "glb_bytes": 12328240,
+ "view": [
+  0.55,
+  -0.9,
+  0.33
+ ],
+ "presets": [
+  {
+   "name": "Chassis only",
+   "hide_groups": [
+    "cab",
+    "interior",
+    "cage",
+    "bed"
+   ],
+   "hide_parts": [
+    "frame_cage_beam",
+    "frame_skid",
+    "hw_skid_plate_and_rear_portal_to_the_end_caps_front"
+   ]
+  }
+ ],
+ "photo": "3b0c96aec6c4.webp",
+ "about": "A 3D-printed, radio-controlled scale model of the Tatra 813 8x8 \"Kolos\" in 1/15.4 scale.",
+ "progress": "In design phase.",
+ "previous": [
+  "b831db54bfe9.glb",
+  "e503937c619a.webp"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "projects": [
+  {
+   "slug": "creekjetboat",
+   "title": "Creek Jet Boat",
+   "commit": "c3a578a",
+   "built": "2026-12-26T10:26:50Z",
+   "status": "ok",
+   "glb_bytes": 6087036,
+   "photo": "31994b475bee.webp",
+   "about": "A 280 mm RC model of a single-jet river boat, inspired by Hells Canyon Marine welded-aluminium twin-jet boats (about 1:28 scale).",
+   "progress": "Design almost finished, printing and assembling the first prototype."
+  },
+  {
+   "slug": "tatra813",
+   "title": "Tatra 813 8x8",
+   "commit": "0f25f38",
+   "built": "2026-12-26T08:39:01Z",
+   "status": "ok",
+   "glb_bytes": 12328240,
+   "photo": "3b0c96aec6c4.webp",
+   "about": "A 3D-printed, radio-controlled scale model of the Tatra 813 8x8 \"Kolos\" in 1/15.4 scale.",
+   "progress": "In design phase."
+  }
+ ]
+}
