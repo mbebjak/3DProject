@@ -138,10 +138,13 @@ export const view = async (info, glb) => {
   const markDetail = () => $('details').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', details[i] === detail));
   const endDetail = () => { if (!detail) return; stop(); spread(0); detail = null; range.copy(full); ground.visible = true; $('detail').hidden = true; markDetail(); setCut(); if (before !== null) { colours(before); before = null } };
   const openDetail = d => {
-    endDetail(); pick(null); const ids = new Set(d.parts.map(p => p[0])); show(p => ids.has(p.userData.id));
+    endDetail(); pick(null); const ids = new Set(d.parts.map(p => p[0])), on = new Set(), opts = d.options || [];
+    const refresh = () => { const off = new Set([...on].flatMap(o => o.hide)); show(({userData: {id}}) => ids.has(id) && !off.has(id)) }; refresh();
     detail = d; ground.visible = false; $('dname').textContent = d.name; $('spread').value = 0; $('dexp').hidden = !d.parts.some(p => p[1] || p[2] || p[3]);
     if (!$('dexp').hidden) { const was = real; colours(false); before = was }             // black parts on black: told apart by their design colours
     $('dmove').replaceChildren(); $('dmove').hidden = !d.motions.length; for (const m of d.motions) button($('dmove'), m.name, () => play(m)); markMotion();
+    $('dopt').replaceChildren(); $('dopt').hidden = !opts.length;                         // on / off, the motion goes on
+    for (const o of opts) { const b = button($('dopt'), o.name, () => { if (!on.delete(o)) on.add(o); b.setAttribute('aria-pressed', on.has(o)); refresh() }); b.setAttribute('aria-pressed', false) }
     $('detail').hidden = false; markDetail(); closePanel(); resize(); spread(0); dir = d.view; fit(); if (d.autoplay) play(d.motions[0]);
   };
   const heading = () => { dir = cam.position.clone().sub(ctl.target).toArray() };

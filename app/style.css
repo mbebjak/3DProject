@@ -48,7 +48,7 @@ nav button{flex:1;max-width:150px;border-radius:8px;font-size:15px}nav button[ar
 #detail{background:var(--panel);padding:4px 16px;border-bottom:1px solid var(--line)}
 #detail>*{max-width:720px;margin:auto;display:flex;align-items:center;gap:16px}#detail>div:first-child{justify-content:space-between}#detail strong{font-weight:600}
 #detail button{color:var(--on);padding:0;flex:none}#detail label{font-size:14px;color:var(--soft)}#detail input{flex:1;height:44px;accent-color:var(--on);margin:0}
-#detail #dmove{gap:8px;padding-bottom:6px}#dmove button{flex:1;border:1px solid var(--line);border-radius:8px}#dmove button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#detail #dmove,#detail #dopt{gap:8px;padding-bottom:6px}#dmove button,#dopt button{flex:1;border:1px solid var(--line);border-radius:8px}#dmove button[aria-pressed=true],#dopt button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 #details button[aria-pressed=true]{color:var(--on);font-weight:600}
 #info p{margin:2px 40px 0 0;font-size:15px;overflow-wrap:anywhere}#info p:empty{display:none}#info a{display:block;padding:8px 0;color:var(--on);font-weight:500}
 

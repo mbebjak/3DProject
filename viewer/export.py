@@ -28,7 +28,8 @@ after the other; a part may be in several.
 motions: body(part name) -> name of the rigid body it belongs to, pose(body, u) -> (4 x 4 matrix, bend) for u = 0..1 of the cycle and
 for u = None: the position in the model. Optional: frames=24 per cycle, terrain=dict(terms=[[height, kx, ky, phase], ...],
 box=[x0, y0, x1, y1], path=u -> (x, y, yaw)): bumpy ground, sum of height * sin(kx x + ky y + phase), under the model driving along path.
-A DETAILS entry may have without=[...] (parts left out again) and autoplay=True (starts its first motion).
+A DETAILS entry may have without=[...] (parts left out again) and autoplay=True (starts its first motion)
+and options=[...] (like PRESETS: on / off buttons that hide parts of it, also while it moves).
 Files that viewer.py names in quotes ("docs/truck.png") count as sources of the model (fingerprint.py).
 
 GLB: mm, z up, positions as 16-bit integers (KHR_mesh_quantization), one node per part with extras: id, part, group, sub, kind,
@@ -204,7 +205,11 @@ def detail(parts, d, cfg):
             for i in own:
                 off[i] = off[i] + a * move
             end = along.max() + move
-    return dict(name=d["name"], view=list(d.get("view", cfg.get("VIEW", VIEW))), parts=[[i, *(round(float(x), 1) for x in off[i])] for i in ids], autoplay=d.get("autoplay", False),
+    options = []
+    for o in d.get("options", []):
+        find(o.get("hide_parts", []))
+        options.append(dict(name=o["name"], hide=[i for i in ids if parts[i]["group"] in o.get("hide_groups", []) or matches(parts[i]["name"], o.get("hide_parts", []))]))
+    return dict(name=d["name"], options=options, view=list(d.get("view", cfg.get("VIEW", VIEW))), parts=[[i, *(round(float(x), 1) for x in off[i])] for i in ids], autoplay=d.get("autoplay", False),
                 motions=[motion(parts, ids, m) for m in d.get("motions", [])])
 
 
