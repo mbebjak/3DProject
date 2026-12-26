@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>HT models</title>
+<title>HT RC models</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#dfe5ea">
 <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1d252c">
@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head><body>
-<svg hidden><symbol id="ht" viewBox="10 25 280 50"><path class="rays" d="M10 33h40v7H10zM10 46.5h55v7H10zM10 60h40v7H10zM250 33h40v7h-40zM235 46.5h55v7h-55zM250 60h40v7h-40z"/><path d="M106 25h10v20h10V25h10v50h-10V55h-10v20h-10zM151 25h35v10h-13v40h-10V35h-12z"/></symbol></svg>
-<main id="list" hidden><svg class="ht" role="img" aria-label="HT"><use href="#ht"/></svg><h1>3D models</h1><p id="lmsg">Loading the projects</p><div id="projects"></div><footer>Models: all rights reserved</footer></main>
+<svg hidden><symbol id="ht" preserveAspectRatio="xMinYMid" viewBox="10 25 280 50"><path class="rays" d="M10 33h40v7H10zM10 46.5h55v7H10zM10 60h40v7H10zM250 33h40v7h-40zM235 46.5h55v7h-55zM250 60h40v7h-40z"/><path d="M106 25h10v20h10V25h10v50h-10V55h-10v20h-10zM151 25h35v10h-13v40h-10V35h-12z"/></symbol></svg>
+<main id="list" hidden><svg class="ht" preserveAspectRatio="xMinYMid" role="img" aria-label="HT"><use href="#ht"/></svg><h1>3D-printed RC models</h1><p id="lmsg">Loading the projects</p><div id="projects"></div><footer>Models: all rights reserved</footer></main>
 <div id="stage" hidden>
  <canvas id="gl" aria-label="3D model"></canvas>
  <header><svg class="ht" role="img" aria-label="HT"><use href="#ht"/></svg><a href="#" id="back">All models</a><h1 id="title"></h1><p id="version"></p><p id="state" hidden></p></header>
@@ -18,9 +18,11 @@
  <div id="info" hidden><strong id="iname"></strong><span id="isub"></span><p id="iabout"></p><p id="ilinks"></p><button id="x" aria-label="Close">×</button>
   <div><button id="hide">Hide</button><button id="solo">Show only this</button></div></div>
 </div>
+<section id="build" hidden><h1>Build photos</h1><div id="shots"></div></section>
 <div id="detail" hidden><div><strong id="dname"></strong><button id="dend">Whole model</button></div><label id="dexp">Exploded<input id="spread" type="range" min="0" max="100" value="0"></label><div id="dmove"></div></div>
 <div id="panel" hidden><div id="details" hidden></div><div id="groups" hidden></div><div id="views" hidden></div>
  <div id="cut" hidden><button data-ax="x">Lengthwise</button><button data-ax="y">Across</button><button data-ax="z">From above</button><button data-ax="">No cut</button><label>Cut position<input id="pos" type="range" min="0" max="100" value="50"></label></div></div>
-<nav hidden><button data-p="details" aria-expanded="false">Details</button><button data-p="groups" aria-expanded="false">Parts</button><button data-p="views" aria-expanded="false">Views</button><button data-p="cut" aria-expanded="false">Cut</button><button id="col">Colours</button></nav>
+<nav hidden><button data-p="details" aria-expanded="false">Details</button><button data-p="groups" aria-expanded="false">Parts</button><button data-p="views" aria-expanded="false">Views</button><button data-p="cut" aria-expanded="false">Cut</button><button id="btab" aria-expanded="false" hidden>Build</button><button id="col">Colours</button></nav>
+<dialog id="big" aria-label="Build photo"><div id="bshow"></div><p id="btext" role="status"></p><div><button id="bprev">Previous</button><button id="bend">Close</button><button id="bnext">Next</button></div></dialog>
 <script type="module" src="app.js"></script>
 </body></html>

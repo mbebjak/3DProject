@@ -4,7 +4,9 @@
     .venv/bin/python ../3DProject/viewer/publish.py --local     # only into app/models/, to try the app on this computer
 Options: [model repo] (default: this folder), --force (export although the published model is current),
 --check (only say whether it is current: exit code 0 = yes, 1 = no; needs no packages), --failed (mark the latest build
-as failed, keep the last model), --remote URL (default: this 3DProject's origin).
+as failed, keep the last model), --text (only the description and status from README.md, see readme.py; done by itself when
+the published model is current), --photos (build photos and videos, see media.py: makes clean copies and lists what
+is new; publishes nothing until it is run again with --reviewed, after somebody looked at the new ones), --remote URL (default: this 3DProject's origin).
 
 The `models` branch always has one commit: <slug>/model.json, <slug>/<fingerprint>.glb and photo (+ the previous ones, for
 phones that still have the old model.json) and index.json for the start screen.
@@ -20,10 +22,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fingerprint as fp
+import media
+import readme
 
 HOME = Path(__file__).resolve().parents[1]
 BRANCH = "models"
-INDEX_KEYS = ("slug", "title", "commit", "built", "status", "glb_bytes", "photo")
+INDEX_KEYS = ("slug", "title", "commit", "built", "status", "glb_bytes", "photo", "about", "progress")
 NOTICE = """# 3D models
 
 Written by `viewer/publish.py`; this branch is replaced with every build.
@@ -96,16 +100,67 @@ def push(remote, change, message, tries=5):
     raise SystemExit(f"push failed {tries} times, others kept publishing: {r.stderr.strip()}")
 
 
-def published(remote, slug):
+def put_texts(folder, slug, texts):
+    """Description and status of a published model; False = not published yet or nothing new."""
+    info = read(folder / slug / "model.json")
+    if info is None or info == info | texts:
+        return False
+    write(folder / slug / "model.json", info | texts)
+    index(folder)
+
+
+def put_photos(folder, slug, clean, items):
+    """Replace the project's build photos: <slug>/build.json + <slug>/build/."""
+    dest = folder / slug / "build"
+    dest.mkdir(parents=True, exist_ok=True)
+    names = {i[k] for i in items for k in ("file", "small")}
+    for f in dest.iterdir():
+        if f.name not in names:
+            f.unlink()
+    for n in names:
+        shutil.copyfile(clean / n, dest / n)
+    write(folder / slug / "build.json", items)
+
+
+def photos(repo, slug, remote, reviewed, local):
+    clean, items = media.prepare(repo)
+    if local:
+        put_photos(HOME / "app" / "models", slug, clean, items)
+        print(f"{slug}: {len(items)} build photos / videos, only on this computer")
+        return
+    old = published(remote, slug, "build.json") or []
+    seen = clean / "to_review.json"                         # what was listed: only exactly that can be published
+    if reviewed:
+        if read(seen) != items:
+            raise SystemExit("the photos changed since they were listed: run --photos again and look at the new ones")
+        push(remote, lambda folder: put_photos(folder, slug, clean, items), f"{slug} build photos")
+        print(f"{slug}: {len(items)} build photos / videos published")
+        return
+    write(seen, items)
+    have, now = {i["file"] for i in old}, {i["file"] for i in items}
+    for i in items:
+        if i["file"] not in have:
+            look = i["file"].replace(".mp4", "_review.webp")
+            print(f"NEW      {i['date']} {i['text']}: {clean / look}" + (f" (frames of {i['file']})" if look != i["file"] else ""))
+        elif i not in old:
+            print(f"CAPTION  {i['date']} {i['text']}")
+    for i in old:
+        if i["file"] not in now:
+            print(f"REMOVED  {i['date']} {i['text']}")
+    print(f"{slug}: nothing new" if items == old else
+          "Nothing is published yet. Look at every NEW picture (faces, addresses, labels, screens, reflections), then: publish.py --photos --reviewed")
+
+
+def published(remote, slug, name="model.json"):
     with tempfile.TemporaryDirectory() as tmp:
         checkout(remote, tmp)
-        return read(Path(tmp) / slug / "model.json")
+        return read(Path(tmp) / slug / name)
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("repo", nargs="?", default=".")
-    for o in ("--local", "--force", "--check", "--failed"):
+    for o in ("--local", "--force", "--check", "--failed", "--text", "--photos", "--reviewed"):
         a.add_argument(o, action="store_true")
     a.add_argument("--remote")
     a = a.parse_args()
@@ -122,12 +177,27 @@ def main():
             index(folder)
         print(f"{slug}: marked as failed" if push(remote, mark, f"{slug} build failed") else f"{slug}: no model published yet")
         return
+    if a.photos:
+        photos(repo, slug, remote, a.reviewed, a.local)
+        return
+    texts = readme.texts(repo, committed=not a.local)
+    if a.text:
+        new = (put_texts(HOME / "app" / "models", slug, texts) if a.local else
+               push(remote, lambda folder: put_texts(folder, slug, texts), f"{slug} texts")) is not False
+        print(f"{slug}: description and status {'updated' if new else 'unchanged'}")
+        return
     if not a.local:
         if not a.check and (dirty := fp.uncommitted(repo)):
             raise SystemExit("commit these first, the model must belong to a commit:\n  " + "\n  ".join(dirty))
         if not a.force:
             now = published(remote, slug)
             current = bool(now) and now["fingerprint"] == fp.fingerprint(repo) and now["status"] == "ok"
+            if current and now != now | texts:
+                if a.check:
+                    print(f"{slug}: the published description and status are not current")
+                    raise SystemExit(1)
+                push(remote, lambda folder: put_texts(folder, slug, texts), f"{slug} texts")
+                print(f"{slug}: description and status updated")
             if a.check or current:
                 print(f"{slug}: the published model is {'current' if current else 'not current'}")
                 raise SystemExit(0 if current else 1)

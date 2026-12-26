@@ -47,6 +47,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fingerprint as fp
+import readme
 
 VIEW = (0.55, -0.9, 0.33)
 FRAMES = 24                 # default per motion cycle, the app interpolates
@@ -363,7 +364,7 @@ def export(repo, out):
     info = dict(schema=1, slug=slug, title=cfg.get("TITLE", repo.name), commit=fp.git(repo, "rev-parse", "HEAD").strip()[:7],
                 built=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), status="ok", fingerprint=key,
                 glb=f"{key}.glb", glb_bytes=len(data), view=list(cfg.get("VIEW", VIEW)), presets=cfg.get("PRESETS", []),
-                photo=photo(repo, cfg["PHOTO"], out) if cfg.get("PHOTO") else None)
+                photo=photo(repo, cfg["PHOTO"], out) if cfg.get("PHOTO") else None, **readme.texts(repo))
     (out / info["glb"]).write_bytes(data)
     (out / "model.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
     by = sorted(parts, key=lambda p: -len(p["T"]))

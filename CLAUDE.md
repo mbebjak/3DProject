@@ -89,6 +89,13 @@ Plan, progress and open decisions: **PLAN.md** — read it first when resuming w
 - The app in the public 3DProject repo shows the published model on the phone. After committing a change to the model and before
   `git push`: `.venv/bin/python ../3DProject/viewer/publish.py` (pushes the exported model to 3DProject's public `models` branch;
   skips it if the published one is current). `--local` only exports to `../3DProject/app/models/` to try it here.
+- The project's card in the app shows the first sentence of `README.md` and its status, the bold line
+  `**Status: ...**`: keep both short and true. After changing them, commit and run `publish.py` too (it updates only the texts then).
+- Build photos / videos ("Build" tab): originals in `build_photos/`, named `2026-12-28 first hull print.jpg` (date + caption, public;
+  ` (2)` for more with the same caption, `[sound]` keeps a video's sound). Git-ignored: they hold GPS and phone data, never commit or
+  publish them. `publish.py --photos` makes clean copies without metadata and lists the new ones; **look at every NEW picture and at the
+  frames of every new video** (faces, addresses, parcel labels, screens, reflections), show the user the doubtful ones, and only then
+  run `--photos --reviewed`. A file deleted from the folder is also removed from the app. `--photos --local` to try it here.
 - Nothing else updates the app (no GitHub Action): do this with every push that changes the model. `--check` only says whether the
   published model is current. It takes 1-3 min, then up to about 5 min until https://mbebjak.github.io/3DProject/ shows it (GitHub's
   cache); the app shows the model's commit under its title. The first publish adds a new project to the app's list.

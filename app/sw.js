@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone: answers from the stored copy and refreshes it in the background (a new version shows at the
 // next start). The models are stored by data.js.
-const CACHE = 'app', FILES = ['./', 'style.css', 'app.js', 'data.js', 'view.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+const CACHE = 'app', FILES = ['./', 'style.css', 'app.js', 'data.js', 'build.js', 'view.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'vendor/three/three.module.min.js', 'vendor/three/controls/OrbitControls.js', 'vendor/three/loaders/GLTFLoader.js',
   'vendor/three/environments/RoomEnvironment.js', 'vendor/three/utils/BufferGeometryUtils.js',
   ...[400, 500, 600].flatMap(w => [`vendor/barlow/barlow-latin-${w}-normal.woff2`, `vendor/barlow/barlow-latin-ext-${w}-normal.woff2`])];

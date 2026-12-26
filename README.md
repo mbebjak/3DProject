@@ -28,5 +28,9 @@ Design and manufacturing rules: [CLAUDE.md](CLAUDE.md).
   three.js and the Barlow font are in `app/vendor/` with their licences.
 - `viewer/` - exports a project's model and publishes it to the `models` branch, which the app reads. From a project's folder:
   `.venv/bin/python ../3DProject/viewer/publish.py` (`--local`: only try it on this computer).
+  The project's card shows the first sentence of its `README.md` and its status (the bold line `**Status: ...**`);
+  after changing only those, the same command updates just the texts.
+  Photos and videos of the build: put them in the project's `build_photos/` and publish them with `--photos` (removes all metadata,
+  see `viewer/media.py`).
 
 The code is under the MIT licence. The published models are not: all rights reserved.

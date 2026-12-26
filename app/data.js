@@ -21,8 +21,24 @@ export const photo = async p => {
   const at = DATA + p.slug + '/', url = at + p.photo; let r = await kept(url);
   if (!r) {
     r = await get(url); const s = await store();
-    if (s) { for (const k of await s.keys()) if (k.url.startsWith(at) && k.url.endsWith('.webp')) await s.delete(k); await s.put(url, r.clone()).catch(() => {}) }
+    if (s) { for (const k of await s.keys()) if (k.url.startsWith(at) && !k.url.startsWith(at + 'build/') && k.url.endsWith('.webp')) await s.delete(k); await s.put(url, r.clone()).catch(() => {}) }
   }
+  return URL.createObjectURL(await r.blob());
+};
+// Build photos: the list ([] = none) and its files. Pictures stay on the phone once seen, videos do not; removed ones are deleted here too.
+export const shots = async slug => {
+  const at = `${DATA}${slug}/build/`;
+  try {
+    const {data, offline} = await json(slug + '/build.json', true), names = new Set(data.flatMap(i => [at + i.file, at + i.small])), s = await store();
+    if (s && !offline) for (const k of await s.keys()) if (k.url.startsWith(at) && !names.has(k.url)) await s.delete(k);
+    return data;
+  } catch { return [] }
+};
+export const shot = async (slug, file, bytes, progress) => {
+  const url = `${DATA}${slug}/build/${file}`;
+  if (file.endsWith('.mp4')) return URL.createObjectURL(new Blob([await download(url, bytes, progress)], {type: 'video/mp4'}));
+  let r = await kept(url);
+  if (!r) { r = await get(url); await (await store())?.put(url, r.clone()).catch(() => {}) }
   return URL.createObjectURL(await r.blob());
 };
 export const projects = () => json('index.json', true);
