@@ -98,6 +98,14 @@ def stored_mesh(shape):
     return np.concatenate(Vs), np.concatenate(Ts)
 
 
+def fine_mesh(shape, tol, angle):
+    """Mesh a CAD shape: tol in mm, angle in rad. shape.tessellate(tol) alone takes tol relative to each edge's size (flat spots on long curves)."""
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.BRepTools import BRepTools
+    BRepTools.Clean_s(shape.wrapped)
+    BRepMesh_IncrementalMesh(shape.wrapped, tol, False, angle, True)
+
+
 def outward(V, T):
     """T wound so that the volume is positive."""
     vol = np.einsum("ij,ij->", V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]]))
@@ -135,7 +143,8 @@ def triangles(name, shape, group, limits):
     limit = pick(limits, name)
     mesh = stored_mesh(shape)
     if mesh is None:
-        v, t = shape.tessellate(0.08, 0.6 if name.startswith("hw_") else 0.3)
+        fine_mesh(shape, *((0.08, 0.6) if name.startswith("hw_") else (0.03, 0.15)))
+        v, t = shape.tessellate(1000)                       # only reads the mesh made above
         mesh = np.array([(p.X, p.Y, p.Z) for p in v]), np.array(t, int)
         if not limit:
             return mesh[0], outward(*mesh)
